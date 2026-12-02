@@ -74,32 +74,41 @@ class DeltasolApi:
             response = requests.request("GET", url)
             if response.status_code == 200:
                 _LOGGER.debug(f"response: {response.text}")
-                matches = re.search(r'product\s=\s["](.*?)["]', response.text)
+                matches = re.search(r'product\s*=\s*["](.*?)["]', response.text)
                 if matches:
                     self.product = matches.group(1).lower()
                     _LOGGER.info(f"Detected Resol product: {self.product}")
                     product_details = {
                         "vendor": re.search(
-                            r'vendor\s=\s["](.*?)["]', response.text
+                            r'vendor\s*=\s*["](.*?)["]', response.text
                         ).group(1),
                         "serial": re.search(
-                            r'serial\s=\s["](.*?)["]', response.text
+                            r'serial\s*=\s*["](.*?)["]', response.text
                         ).group(1),
                         "version": re.search(
-                            r'version\s=\s["](.*?)["]', response.text
+                            r'version\s*=\s*["](.*?)["]', response.text
                         ).group(1),
                         "build": re.search(
-                            r'build\s=\s["](.*?)["]', response.text
+                            r'build\s*=\s*["](.*?)["]', response.text
                         ).group(1),
-                        "name": re.search(r'name\s=\s["](.*?)["]', response.text).group(
-                            1
-                        ),
+                        "name": re.search(
+                            r'name\s*=\s*["](.*?)["]', response.text
+                        ).group(1),
                         "features": re.search(
-                            r'features\s=\s["](.*?)["]', response.text
+                            r'features\s*=\s*["](.*?)["]', response.text
                         ).group(1),
                     }
                     self.product_details = product_details
                     _LOGGER.debug(f"Product Details: {product_details}")
+                    if self.product == "dl2" and product_details["version"].startswith(
+                        "1"
+                    ):
+                        error = (
+                            "DL2 devices require firmware version 2 or newer. "
+                            "Please update the device firmware."
+                        )
+                        _LOGGER.error(error)
+                        raise IntegrationError(error)
                 else:
                     error = "Your device was reachable but we could not correctly detect it, please file an issue at: https://github.com/dm82m/hass-Deltasol-KM2/issues/new/choose"
                     _LOGGER.error(error)
