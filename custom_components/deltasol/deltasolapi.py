@@ -51,6 +51,10 @@ class DeltasolApi:
                         2001, 1, 1, 0, 0, 0, 0, tzinfo=datetime.UTC
                     )
                     value = epochStart + datetime.timedelta(0, value)
+                if field["name"] in ("Time", "Heure", "Uhrzeit"):
+                    value = response["headersets"][0]["packets"][iHeader][
+                        "field_values"
+                    ][iField]["value"]
                 unique_id = header["id"] + "__" + field["id"]
                 data[unique_id] = DeltasolEndpoint(
                     name=field["name"].replace(" ", "_").lower(),

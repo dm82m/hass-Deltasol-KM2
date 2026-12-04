@@ -143,12 +143,7 @@ class DeltasolSensor(CoordinatorEntity, SensorEntity):
         """Return the latest value, or None when the source field is missing."""
         if not self.available:
             return None
-
         value = self.coordinator.data[self.unique_id].value
-        # #90: we are missing the attribute names for germany, spain and italy
-        if self._attr_name in ("system_time", "heure"):
-            hours, minutes = divmod(value, 60)
-            value = f"{hours:02d}:{minutes:02d}"
         return None if value == "" else value
 
     @property

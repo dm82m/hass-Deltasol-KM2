@@ -122,20 +122,6 @@ class DeltasolSensorRegressionTests(unittest.TestCase):
         self.assertTrue(sensor.available)
         self.assertIsNone(sensor.native_value)
 
-    def test_time_minutes_are_formatted_as_hh_mm(self):
-        for attr_name in ("system_time", "heure"):
-            for minutes, expected in (
-                (61, "01:01"),
-                (9, "00:09"),
-                (1440, "24:00"),
-            ):
-                with self.subTest(attr_name=attr_name, minutes=minutes):
-                    sensor = self.make_sensor(
-                        {"vbus-field-1": SimpleNamespace(value=minutes)},
-                        attr_name=attr_name,
-                    )
-                    self.assertEqual(sensor.native_value, expected)
-
     def test_datetime_class_is_stable_while_field_missing(self):
         timestamp = datetime(2026, 1, 1, tzinfo=UTC)
         sensor = self.make_sensor({}, initial_value=timestamp)
